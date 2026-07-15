@@ -1,0 +1,18 @@
+# Model weights (not published)
+*.pth
+*.pt
+*.onnx
+
+# Image data / camera buffer (not published)
+kamera_buffer/
+train_data/
+*.jpg
+*.jpeg
+*.png
+
+# Python / editor
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.vscode/
