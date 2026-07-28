@@ -1,0 +1,37 @@
+name: smoke
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  flight-software-core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Byte-compile every module
+        run: python3 -m compileall -q .
+
+      # The flight-software core (scheduler, power, GNC, FDIR, bus) is
+      # dependency-free by design — the GUI and edge-AI payload are not
+      # imported here, so this stays a fast, hermetic check.
+      - name: Import and run the flight-software core
+        run: |
+          python3 - <<'PY'
+          from scheduler import *          # noqa: F401,F403
+          from software_bus import *       # noqa: F401,F403
+          from eps_guc import EPS
+          from gorev_kontrol import *      # noqa: F401,F403
+          import gnc_kinematik, adcs_fdir  # noqa: F401
+          print("flight-software core imports OK")
+
+          eps = EPS()
+          print("EPS instantiated OK:", type(eps).__name__)
+          PY

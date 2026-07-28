@@ -1,5 +1,9 @@
 # cubesat-flight-sim
 
+[![smoke](https://github.com/yasincavusoglu/cubesat-flight-sim/actions/workflows/smoke.yml/badge.svg)](https://github.com/yasincavusoglu/cubesat-flight-sim/actions/workflows/smoke.yml)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
+
 An end-to-end **CubeSat autonomous flight-software simulator** — on-board computer (OBC) +
 ground station — built for the Turkish Space Agency (TUA) Astro Hackathon (4th place). It
 models the software stack of a small satellite: a multi-rate scheduler over a software bus,
@@ -10,6 +14,21 @@ link, and an **on-board edge-AI detection payload**.
 > dataset are not included; the AI payload runs in a self-contained simulation mode without them.
 
 ## Architecture
+
+```mermaid
+flowchart LR
+    SCH["scheduler<br/>multi-rate tasks"] --> BUS["software_bus<br/>in-process message bus"]
+    BUS --> EPS["eps_guc<br/>power, battery, safe mode"]
+    BUS --> GNC["gnc_kinematik<br/>attitude kinematics + PID"]
+    BUS --> FDIR["adcs_fdir<br/>fault detect, watchdog"]
+    BUS --> PAY["ai_detection<br/>IR small-target payload"]
+    BUS --> MODE["gorev_kontrol<br/>mission modes"]
+    BUS --> COM["haberlesme<br/>packet link"]
+    FDIR -.->|virtual sensor fallback| GNC
+    FDIR -.->|safe mode trigger| MODE
+    COM -->|telemetry downlink| GS["yer_istasyonu<br/>ground station + GUI"]
+    GS -->|command uplink| COM
+```
 
 **On-board computer (`main_otonom.py`)** runs the autonomous loop over these modules:
 
